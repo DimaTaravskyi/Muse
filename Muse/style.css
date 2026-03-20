@@ -1,0 +1,643 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+:root {
+    --main-color: rgb(53, 171, 90);
+    --terminal-bg: rgba(0, 10, 0, 0.98);
+    --player-main: #7d5fff;
+    --player-accent: #4b7cf3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'VT323', monospace;
+}
+
+/* --- ЕФЕКТИ ЕКРАНУ --- */
+.computer-screen {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 1.5s ease;
+}
+
+.bg-room {
+    background-image: url('assets/bg.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+.pixel-noise {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0.04;
+    z-index: 15;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 0.4s steps(1) infinite;
+}
+
+@keyframes grain {
+    0% { transform: translate(0,0); }
+    50% { transform: translate(-1%,1%); }
+    100% { transform: translate(1%,-1%); }
+}
+
+.scanlines {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+    background-size: 100% 4px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* --- ТЕРМІНАЛ --- */
+.terminal-window {
+    width: 90%;
+    max-width: 900px;
+    height: 70vh;
+    border: 1.5px solid var(--main-color);
+    background: var(--terminal-bg);
+    position: relative;
+    box-shadow: 0 0 20px rgba(53, 171, 90, 0.15);
+    z-index: 5;
+    clip-path: inset(0% 0% 0% 0%);
+}
+
+.terminal-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity 0.3s ease;
+}
+
+.terminal-window.hidden-complete {
+    display: none !important;
+}
+
+.window-header {
+    background: var(--main-color);
+    color: #000;
+    padding: 2px 10px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.window-body {
+    padding: 25px;
+    height: 60vh;
+    overflow-y: auto;
+    color: var(--main-color);
+    font-size: 24px;
+    scrollbar-width: none;
+}
+
+.star-line {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 0%; height: 2px;
+    background: #fff;
+    box-shadow: 0 0 20px var(--main-color), 0 0 40px var(--main-color);
+    transform: translate(-50%, -50%);
+    z-index: 100;
+    opacity: 0;
+}
+
+@keyframes star-mask-close {
+    0% { clip-path: inset(0% 0% 0% 0%); }
+    40% { clip-path: inset(49.8% 0% 49.8% 0%); }
+    100% { clip-path: inset(50% 50% 50% 50%); }
+}
+
+@keyframes star-mask-open {
+    0% { clip-path: inset(50% 50% 50% 50%); }
+    40% { clip-path: inset(49.8% 0% 49.8% 0%); }
+    100% { clip-path: inset(0% 0% 0% 0%); }
+}
+
+/* --- НОВИЙ МОДУЛЬНИЙ ПЛЕЄР --- */
+.player-wrapper {
+    z-index: 20;
+    width: 95%;
+    max-width: 1250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.main-logo {
+    color: var(--player-main);
+    text-align: center;
+    font-family: 'Pacifico', cursive;
+    font-size: 42px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 10px var(--player-main);
+}
+
+.app-container {
+    display: flex;
+    width: 100%;
+    gap: 15px;
+    align-items: stretch; 
+    position: relative;
+    min-height: 500px;    
+}
+
+/* УНІФІКОВАНЕ ЗАКРУГЛЕННЯ ТАБЛИЦЬ (ПАНЕЛЕЙ) */
+.panel, 
+.tracklist-panel, 
+.bottom-panel, 
+.sidebar-panel, 
+.player-panel {
+    background: rgba(10, 5, 20, 0.95);
+    border: 1.5px solid var(--player-main);
+    border-radius: 24px !important; 
+    overflow: hidden; 
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    padding: 20px;
+}
+
+.sidebar-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    height: fit-content;
+    margin-top: auto;      
+    flex-shrink: 0;
+}
+
+.nav-btn {
+    width: 50px;
+    height: 50px;
+    background: rgba(125, 95, 255, 0.1);
+    border: 1px solid var(--player-main);
+    color: var(--player-main);
+    border-radius: 12px;
+    font-size: 20px;
+    font-family: 'VT323', monospace;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.nav-btn.active {
+    background: var(--player-main);
+    color: #fff;
+    box-shadow: 0 0 15px var(--player-main);
+}
+
+/* ЦЕНТРАЛЬНА ПАНЕЛЬ */
+.main-content {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.tracklist-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 400px;
+}
+
+.track-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--player-main) transparent;
+}
+
+.bottom-panel {
+    padding: 10px;
+}
+
+.selector-group {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ВНУТРІШНІ ЕЛЕМЕНТИ (ТАБЛИЦЯ ТРЕКІВ) */
+.table-header {
+    display: flex;
+    padding: 10px;
+    border-bottom: 1px solid var(--player-main);
+    color: var(--player-main);
+    font-weight: bold;
+    opacity: 0.8;
+}
+
+.track-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(125, 95, 255, 0.1);
+    transition: 0.2s;
+    color: var(--player-main);
+    border-radius: 12px;
+    margin: 2px 5px;
+}
+
+.track-item:hover { background: rgba(125, 95, 255, 0.1); }
+.track-item.active { background: rgba(125, 95, 255, 0.2); color: #fff; }
+
+/* ПАНЕЛЬ ПЛЕЄРА */
+.player-panel {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+/* Спільні стилі для картинок (Фіолетова рамка) */
+.track-art-mini, .track-art-minimized, .current-track-art {
+    background-color: var(--player-main); 
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--player-main);
+}
+
+.current-track-art {
+    width: 100%;
+    aspect-ratio: 1/1;
+    border: 2px solid var(--player-main);
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 15px rgba(125, 95, 255, 0.3);
+}
+
+/* --- ІНФО ТРЕКУ ТА КНОПКИ ДІЙ (Зірка/Збереження) --- */
+.now-playing-header {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center;            
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.track-info-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px; 
+}
+
+.track-info-left h2 { margin: 0; font-size: 24px; color: #fff; line-height: 1; }
+.track-info-left p { margin: 0; font-size: 16px; color: var(--player-main); opacity: 0.8; }
+
+.track-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ЗАГАЛЬНІ СТИЛІ РАМКИ ДЛЯ КНОПОК ДІЙ (Спокійний стан — без границь) */
+.action-btn-frame {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    background: transparent; /* У спокійному стані фону немає */
+    border: 1px solid transparent; /* Границь немає */
+    flex-shrink: 0;
+}
+
+/* Границі з’являються ТІЛЬКИ ПРИ НАВЕДЕННІ */
+.action-btn-frame:hover {
+    border: 1px solid var(--player-main);
+    background: rgba(125, 95, 255, 0.05);
+}
+
+/* Зірка */
+.fav-star-icon {
+    font-size: 34px; 
+    line-height: 1;
+    color: var(--player-main);
+    padding-bottom: 4px; 
+}
+
+/* Границі (квадрати) зникають при активації */
+.action-btn-frame.active, .action-btn-frame.star-active {
+    border: 1px solid transparent !important;
+    background: transparent !important;
+}
+
+/* Зірка заливається кольором rgb(194, 192, 58) і світиться */
+.action-btn-frame.star-active .fav-star-icon {
+    color: rgb(194, 192, 58);
+    filter: drop-shadow(0 0 10px rgb(194, 192, 58)); /* Світіння за границі фігури */
+}
+
+/* Іконка збереження */
+.action-btn-frame img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    transition: all 0.3s;
+}
+
+/* Стан активної кнопки збереження */
+.action-btn-frame.active {
+    background: var(--player-main);
+    box-shadow: 0 0 15px var(--player-main);
+}
+/* Іконка збереження заливається кольором rgb(133, 54, 201) і світиться */
+.action-btn-frame.active img {
+    filter: drop-shadow(0 0 10px rgb(133, 54, 201)); /* Світіння за границі фігури */
+}
+
+.action-buttons-row {
+    display: flex;
+    align-items: center;
+    gap: 15px; 
+    margin-left: auto; /* Штовхає кнопки діи до самого правого краю контейнера */
+    padding-left: 20px; /* Додатковий відступ від назви/автора */
+}
+
+/* Назва та автор у ВЕЛИКОМУ плеєрі */
+.now-playing-info h2 { 
+    color: #fff; 
+    margin: 0; 
+    font-size: 20px; 
+}
+.now-playing-info p { 
+    color: rgba(125, 95, 255, 0.3) !important; /* Напівпрозорий колір */
+    margin: 5px 0 20px 0; 
+}
+
+/* Час музики у плеєрі (Таймер) */
+.time-row span {
+    color: rgba(125, 95, 255, 0.3) !important; /* Напівпрозорий колір */
+    font-size: 16px;
+}
+
+/* --- КОНТРОЛЛЕРИ ПЛЕЄРА --- */
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(125, 95, 255, 0.2);
+    cursor: pointer;
+    margin: 15px 0;
+    border-radius: 3px;
+}
+
+.progress-fill { height: 100%; background: var(--player-main); width: 0%; border-radius: 3px; box-shadow: 0 0 10px var(--player-main); }
+
+.control-btns { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+
+.ctrl-node {
+    background: none;
+    border: 1.5px solid var(--player-main);
+    color: var(--player-main);
+    padding: 5px 12px;
+    cursor: pointer;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.ctrl-node:hover { background: var(--player-main); color: #000; }
+
+.genre-btn {
+    background: rgba(125, 95, 255, 0.1); 
+    border: 1px solid var(--player-main);
+    color: var(--player-main);
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    padding: 5px 15px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.genre-btn.active { 
+    background: var(--player-main); 
+    color: #fff; 
+    box-shadow: 0 0 8px var(--player-main);
+}
+
+.final-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    height: 100%;
+    margin-top: 0 !important; 
+}
+
+/* =========================================================
+   2. КОМП'ЮТЕРНА ВЕРСІЯ (min-width: 851px)
+   ========================================================= */
+@media screen and (min-width: 851px) {
+    body {
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .app-container {
+        flex-direction: row; 
+        align-items: stretch;
+        height: 85vh;
+        max-height: 800px;
+    }
+
+    .sidebar-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: center; /* ЦЕНТРУЄМО КНОПКИ 1-2-3 */
+        height: 100%;
+        margin-top: 0;
+    }
+
+    .left-section {
+        flex: 2; 
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .tracklist-panel { flex: 2; }
+
+    .bottom-panel { 
+        flex: 0.7; 
+        display: flex;
+        align-items: center; /* ЦЕНТРУЄМО ЖАНРИ */
+        justify-content: center;
+    }
+
+    .player-panel {
+        width: 350px !important;
+        height: 100%;
+        position: relative !important; 
+        display: flex !important;
+    }
+
+    .player-minimized-content, .swipe-down-indicator {
+        display: none !important;
+    }
+    
+    .player-expanded-content {
+        display: flex !important;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        justify-content: flex-start;
+        align-items: center;
+    }
+}
+
+/* =========================================================
+   3. МОБІЛЬНА ВЕРСІЯ (max-width: 850px)
+   ========================================================= */
+@media screen and (max-width: 850px) {
+    body { overflow: hidden; }
+
+    .app-container {
+        flex-direction: column;
+        height: calc(100vh - 80px); 
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .left-section {
+        display: contents; 
+    }
+
+    .tracklist-panel {
+        flex: 2.5 !important; 
+    }
+
+    .bottom-panel {
+        flex: 1 !important; 
+        margin-bottom: 5px;
+    }
+
+    /* Мобільний Плеєр (Fixed) */
+    .player-panel {
+        position: fixed !important;
+        bottom: 0;
+        left: 0;
+        width: 100% !important;
+        height: 75px; 
+        z-index: 9999;
+        border-radius: 25px 25px 0 0 !important;
+        transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        padding: 0 15px; 
+    }
+
+    .player-panel.expanded {
+        height: 88vh !important; 
+        padding-top: 20px;
+    }
+
+    /* Контроль видимості */
+    .player-panel.expanded .player-minimized-content { display: none !important; }
+    .player-panel:not(.expanded) .player-expanded-content { display: none !important; }
+
+    .player-expanded-content {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .player-minimized-content {
+        display: flex !important;
+        height: 75px;
+        align-items: center;
+        width: 100%;
+        gap: 12px;
+    }
+
+    /* Рамка для фото у згорнутому плеєрі */
+    .track-art-minimized {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        border: 1.5px solid var(--player-main);
+        background-color: #1a1a1a; 
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+    }
+
+    /* Текст у згорнутому плеєрі */
+    .track-info-minimized {
+        flex-grow: 1;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .track-info-minimized h3 {
+        font-size: 15px;
+        margin: 0;
+        color: #fff; /* Назва біла */
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    .track-info-minimized p {
+        font-size: 12px;
+        margin: 0;
+        color: rgba(125, 95, 255, 0.3) !important; /* Напівпрозорий колір */
+    }
+
+    /* Кнопки керування у згорнутому плеєрі */
+    .mini-controls {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    
+    .mini-play-btn, .mini-skip-btn {
+        background: none;
+        border: none;
+        color: var(--player-main);
+        font-size: 26px; 
+        padding: 5px;
+        cursor: pointer;
+    }
+
+    .current-track-art {
+        width: 220px;
+        height: 220px;
+        margin: 15px auto;
+    }
+
+    .sidebar-panel {
+        position: fixed;
+        right: 15px;
+        top: 30%;
+        height: auto;
+        z-index: 100;
+        padding: 8px;
+    }
+    .nav-btn { width: 40px; height: 40px; }
+}
